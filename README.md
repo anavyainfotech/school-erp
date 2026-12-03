@@ -1,36 +1,41 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# School ERP
 
-## Getting Started
+School ERP is a Next.js application that stores school, student, admission, and faculty records in Turso (libSQL).
 
-First, run the development server:
+## Configure the database
+
+Copy `.env.example` to `.env.local` and set:
+
+- `TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN` from your Turso database.
+- `AUTH_SECRET` to a private random value. Generate one with `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`.
+
+The application does not silently fall back to a local database. A database URL and authentication secret are required.
+
+Apply the current schema to the configured database:
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm run db:push
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+For future schema edits, update `src/lib/turso/schema.ts`, run `npm run db:generate`, then review and apply the resulting migration.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Provision the first school administrator
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Login does not create demo schools or users. Set a temporary password in your shell and run:
 
-## Learn More
+```bash
+$env:SCHOOL_ADMIN_PASSWORD = "choose-a-strong-password"
+node scripts/provision-school-user.mjs <school-id> <school-name> <admin-email> <admin-full-name>
+Remove-Item Env:SCHOOL_ADMIN_PASSWORD
+```
 
-To learn more about Next.js, take a look at the following resources:
+The school ID is the same identifier users enter on the login screen. The script creates the school if needed and stores a bcrypt password hash for the admin account.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Run locally
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```bash
+npm install
+npm run dev
+```
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+The student directory, admission applications, faculty directory, school branding, and dashboard summaries use the authenticated school's database records. Fee collections, attendance history, leave requests, circulars, exams, and timetable records are not backed by database tables yet and are shown as unavailable or empty instead of displaying sample records.
