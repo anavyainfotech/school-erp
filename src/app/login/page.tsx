@@ -1,21 +1,23 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useEffect } from "react";
 import { loginAction } from "./actions";
 import { useRouter } from "next/navigation";
 
 export default function LoginPage() {
   const router = useRouter();
   const [state, action, isPending] = useActionState(async (prevState: any, formData: FormData) => {
-    const result = await loginAction(formData);
-    if (result.success) {
-      if (result.role === "school_admin") router.push("/admin/dashboard");
-      else if (result.role === "teacher") router.push("/teacher/dashboard");
-      else if (result.role === "student") router.push("/student/dashboard");
-      else if (result.role === "accountant") router.push("/accountant/dashboard");
-    }
-    return result;
+    return await loginAction(formData);
   }, { success: false, error: "" });
+
+  useEffect(() => {
+    if (state?.success) {
+      if (state.role === "school_admin") router.push("/admin/dashboard");
+      else if (state.role === "teacher") router.push("/teacher/dashboard");
+      else if (state.role === "student") router.push("/student/dashboard");
+      else if (state.role === "accountant") router.push("/accountant/dashboard");
+    }
+  }, [state, router]);
 
   return (
     <div className="flex items-center justify-center min-h-screen bg-white">
