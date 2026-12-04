@@ -2,13 +2,38 @@ import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 import { decrypt } from '@/lib/auth';
 
+function getDashboardForRole(role: unknown): string {
+  switch (role) {
+    case 'school_admin':
+      return '/admin/dashboard';
+    case 'teacher':
+      return '/teacher/dashboard';
+    case 'student':
+      return '/student/dashboard';
+    case 'accountant':
+      return '/accountant/dashboard';
+    default:
+      return '/login';
+  }
+}
+
 export async function middleware(request: NextRequest) {
   const session = request.cookies.get('session')?.value;
-  
-  // Public routes (login/reset-password) - do not touch them
+
+  // Public routes (login/reset-password)
   if (request.nextUrl.pathname.startsWith('/login') || request.nextUrl.pathname.startsWith('/reset-password')) {
     if (session) {
-      return NextResponse.redirect(new URL('/admin/dashboard', request.url));
+      try {
+        const payload = await decrypt(session);
+        const target = getDashboardForRole(payload.role);
+        if (target !== '/login') {
+          return NextResponse.redirect(new URL(target, request.url));
+        }
+      } catch {
+        const response = NextResponse.next();
+        response.cookies.delete('session');
+        return response;
+      }
     }
     return NextResponse.next();
   }
@@ -27,15 +52,17 @@ export async function middleware(request: NextRequest) {
       
       // Role-based route protection
       const path = request.nextUrl.pathname;
-      if (path.startsWith('/admin') && payload.role !== 'school_admin') return NextResponse.redirect(new URL('/login', request.url));
-      if (path.startsWith('/teacher') && payload.role !== 'teacher') return NextResponse.redirect(new URL('/login', request.url));
-      if (path.startsWith('/student') && payload.role !== 'student') return NextResponse.redirect(new URL('/login', request.url));
-      if (path.startsWith('/accountant') && payload.role !== 'accountant') return NextResponse.redirect(new URL('/login', request.url));
+      if (path.startsWith('/admin') && payload.role !== 'school_admin') return NextResponse.redirect(new URL(getDashboardForRole(payload.role), request.url));
+      if (path.startsWith('/teacher') && payload.role !== 'teacher') return NextResponse.redirect(new URL(getDashboardForRole(payload.role), request.url));
+      if (path.startsWith('/student') && payload.role !== 'student') return NextResponse.redirect(new URL(getDashboardForRole(payload.role), request.url));
+      if (path.startsWith('/accountant') && payload.role !== 'accountant') return NextResponse.redirect(new URL(getDashboardForRole(payload.role), request.url));
       
       return NextResponse.next();
-    } catch (error) {
-      // Invalid session
-      return NextResponse.redirect(new URL('/login', request.url));
+    } catch {
+      // Invalid or expired session: clear cookie and redirect to login
+      const response = NextResponse.redirect(new URL('/login', request.url));
+      response.cookies.delete('session');
+      return response;
     }
   }
 

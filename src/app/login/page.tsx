@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 
 export default function LoginPage() {
   const router = useRouter();
-  const [state, action, isPending] = useActionState(async (prevState: any, formData: FormData) => {
+  const [state, action, isPending] = useActionState(async (_prevState: unknown, formData: FormData) => {
     return await loginAction(formData);
   }, { success: false, error: "" });
 

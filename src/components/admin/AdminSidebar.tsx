@@ -1,6 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { 
   LayoutGrid, 
   UserPlus, 
@@ -24,11 +26,13 @@ import {
   Bell, 
   Settings, 
   PanelLeftClose, 
-  PanelRightClose 
+  PanelRightClose,
+  Clock
 } from "lucide-react";
 
-export function AdminSidebar() {
+export function AdminSidebar({ activeItem, setActiveItem }: { activeItem: string, setActiveItem: (name: string) => void }) {
   const [isOpen, setIsOpen] = useState(true);
+  const pathname = usePathname();
 
   const categories = [
     {
@@ -64,6 +68,7 @@ export function AdminSidebar() {
         { name: "Exams", icon: BookOpen },
         { name: "Class Results", icon: Award },
         { name: "Subjects", icon: Book },
+        { name: "Timetable", icon: Clock },
         { name: "Exam Schedule", icon: Calendar },
       ]
     },
@@ -71,6 +76,7 @@ export function AdminSidebar() {
       title: "Staff & Payroll",
       items: [
         { name: "Staff Management", icon: UserCog },
+        { name: "Staff Attendance", icon: CalendarCheck },
         { name: "Salary Management", icon: DollarSign },
         { name: "Salary Report", icon: PieChart },
       ]
@@ -84,7 +90,7 @@ export function AdminSidebar() {
   ];
 
   return (
-    <aside className={`p-4 mr-2 pt-5 transition-all duration-300 flex flex-col h-screen sticky top-0 ${isOpen ? "w-64" : "w-20"}`}>
+    <aside className={`p-4 transition-all duration-300 flex flex-col h-screen sticky top-0 ${isOpen ? "w-64" : "w-20"}`}>
       {/* Fixed Top Header */}
       <div className={`flex items-center pb-3 border-b border-stone-200 shrink-0 ${isOpen ? "justify-between" : "justify-center"}`}>
         {isOpen && <h2 className="text-lg font-bold text-stone-800 whitespace-nowrap">Admin Sidebar</h2>}
@@ -115,12 +121,15 @@ export function AdminSidebar() {
                 {category.title}
               </h3>
             )}
-            {category.items.map((item, index) => {
+            {category.items.map((item) => {
               const Icon = item.icon;
-              const isActive = category.title === "Overview" && index === 0;
+              const href = `/admin/${item.name.toLowerCase().replace(/\s+/g, "-")}`;
+              const isActive = pathname === href;
               return (
-                <div
+                <Link
                   key={item.name}
+                  href={href}
+                  onClick={() => setActiveItem(item.name)}
                   className={`flex items-center p-2 rounded cursor-pointer transition-colors ${
                     isActive ? "bg-blue-700 font-medium text-white" : "text-stone-600 hover:bg-stone-200/50"
                   } ${isOpen ? "gap-3" : "justify-center"}`}
@@ -128,7 +137,7 @@ export function AdminSidebar() {
                 >
                   <Icon className={`w-5 h-5 shrink-0 ${isActive ? "text-white" : "text-stone-700"}`} />
                   {isOpen && <span className="text-sm whitespace-nowrap overflow-hidden text-ellipsis">{item.name}</span>}
-                </div>
+                </Link>
               );
             })}
           </div>
@@ -145,14 +154,6 @@ export function AdminSidebar() {
         >
           <Settings className="w-5 h-5 text-stone-700 shrink-0" />
           {isOpen && <span className="text-sm whitespace-nowrap overflow-hidden text-ellipsis">Settings</span>}
-        </div>
-        <div
-          className={`flex items-center p-2 rounded cursor-pointer transition-colors text-stone-600 hover:bg-stone-200/50 ${
-            isOpen ? "" : "justify-center"
-          }`}
-          title={!isOpen ? "Notifications" : undefined}
-        >
-          <Bell className="w-5 h-5 text-stone-700 shrink-0" />
         </div>
       </div>
     </aside>
