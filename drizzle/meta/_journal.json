@@ -8,6 +8,20 @@
       "when": 1796121508057,
       "tag": "0000_vengeful_hobgoblin",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "6",
+      "when": 1796401382670,
+      "tag": "0001_jazzy_the_executioner",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1796401684094,
+      "tag": "0002_grey_blizzard",
+      "breakpoints": true
     }
   ]
 }

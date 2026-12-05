@@ -5,6 +5,7 @@ import { decrypt } from '@/lib/auth';
 function getDashboardForRole(role: unknown): string {
   switch (role) {
     case 'school_admin':
+    case 'branch_admin':
       return '/admin/dashboard';
     case 'teacher':
       return '/teacher/dashboard';
@@ -22,6 +23,12 @@ export async function middleware(request: NextRequest) {
 
   // Public routes (login/reset-password)
   if (request.nextUrl.pathname.startsWith('/login') || request.nextUrl.pathname.startsWith('/reset-password')) {
+    if (request.nextUrl.pathname === '/login' && request.nextUrl.searchParams.get('reauth') === '1') {
+      const response = NextResponse.next();
+      response.cookies.delete('session');
+      response.cookies.delete('active_branch');
+      return response;
+    }
     if (session) {
       try {
         const payload = await decrypt(session);
@@ -52,7 +59,7 @@ export async function middleware(request: NextRequest) {
       
       // Role-based route protection
       const path = request.nextUrl.pathname;
-      if (path.startsWith('/admin') && payload.role !== 'school_admin') return NextResponse.redirect(new URL(getDashboardForRole(payload.role), request.url));
+      if (path.startsWith('/admin') && payload.role !== 'school_admin' && payload.role !== 'branch_admin') return NextResponse.redirect(new URL(getDashboardForRole(payload.role), request.url));
       if (path.startsWith('/teacher') && payload.role !== 'teacher') return NextResponse.redirect(new URL(getDashboardForRole(payload.role), request.url));
       if (path.startsWith('/student') && payload.role !== 'student') return NextResponse.redirect(new URL(getDashboardForRole(payload.role), request.url));
       if (path.startsWith('/accountant') && payload.role !== 'accountant') return NextResponse.redirect(new URL(getDashboardForRole(payload.role), request.url));

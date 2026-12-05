@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useState, useRef, useEffect } from "react";
 import { Plus, Printer, Trash2, ChevronDown, Check, X } from "lucide-react";
@@ -196,7 +196,7 @@ export default function ExamSchedulePage() {
                       type="button"
                       onClick={() => handleDelete(r.id)}
                       className="p-1 rounded hover:bg-red-50 text-red-500"
-                      title="Delete"
+                      data-tooltip="Delete"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                     </button>

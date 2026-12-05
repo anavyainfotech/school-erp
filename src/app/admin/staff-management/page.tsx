@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useState, useMemo, useRef, useEffect } from "react";
 import { Plus, Search, Users, GraduationCap, Briefcase, UserCheck, ChevronDown, Check, Trash2, X, Eye } from "lucide-react";
@@ -317,7 +317,7 @@ export default function StaffManagementPage() {
                         type="button"
                         onClick={() => setViewingStaff(s)}
                         className="p-1 rounded hover:bg-stone-100 text-stone-600"
-                        title="View Profile"
+                        data-tooltip="View Profile"
                       >
                         <Eye className="w-3.5 h-3.5" />
                       </button>
@@ -325,7 +325,7 @@ export default function StaffManagementPage() {
                         type="button"
                         onClick={() => handleDelete(s.id)}
                         className="p-1 rounded hover:bg-red-50 text-red-500"
-                        title="Delete"
+                        data-tooltip="Delete"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>

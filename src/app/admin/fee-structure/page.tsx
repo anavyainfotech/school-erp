@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useState, useMemo, useRef, useEffect } from "react";
 import { Plus, IndianRupee, Percent, Clock, Calendar, Edit2, Trash2, X, ChevronDown, Check } from "lucide-react";
@@ -262,13 +262,13 @@ export default function FeeStructurePage() {
                   <td className="py-2.5 px-3 text-stone-500">{slab.dueDay}</td>
                   <td className="py-2.5 px-3 text-right">
                     <div className="inline-flex items-center gap-1.5">
-                      <button className="p-1 rounded hover:bg-stone-100 text-stone-500" title="Edit">
+                      <button className="p-1 rounded hover:bg-stone-100 text-stone-500" data-tooltip="Edit">
                         <Edit2 className="w-3.5 h-3.5" />
                       </button>
                       <button
                         onClick={() => handleDelete(slab.id)}
                         className="p-1 rounded hover:bg-red-50 text-red-500"
-                        title="Delete"
+                        data-tooltip="Delete"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>
@@ -360,7 +360,7 @@ export default function FeeStructurePage() {
                         type="button"
                         onClick={() => setConcessions(concessions.filter((_, i) => i !== idx))}
                         className="p-1 rounded hover:bg-red-50 text-red-500 shrink-0"
-                        title="Remove"
+                        data-tooltip="Remove"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>

@@ -395,8 +395,9 @@ export default function DashboardPage() {
                       return (
                         <div
                           key={i}
-                          title={isHoliday ? holidayNames : undefined}
-                          className={`relative group text-center py-2 text-xs rounded-full ${isToday
+                          data-tooltip={isHoliday ? holidayNames : undefined}
+                          tabIndex={isHoliday ? 0 : undefined}
+                          className={`text-center py-2 text-xs rounded-full ${isToday
                             ? "bg-blue-600 text-white font-bold"
                             : isHoliday
                               ? "bg-red-100 text-red-700 font-bold cursor-pointer"
@@ -405,13 +406,6 @@ export default function DashboardPage() {
                         >
                           {format(day, "d")}
 
-                          {/* Festival / Holiday Tooltip */}
-                          {isHoliday && (
-                            <div className="pointer-events-none absolute bottom-full left-1/2 -translate-x-1/2 mb-1.5 z-20 whitespace-nowrap rounded-md bg-stone-800 px-2 py-1 text-[10px] font-medium text-white shadow-md opacity-0 group-hover:opacity-100 transition-opacity duration-150">
-                              {holidayNames}
-                              <span className="absolute top-full left-1/2 -translate-x-1/2 border-4 border-transparent border-t-stone-800" />
-                            </div>
-                          )}
                         </div>
                       );
                     })}

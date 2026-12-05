@@ -10,7 +10,7 @@ import { encrypt } from "@/lib/auth";
 import { z } from "zod";
 
 const loginSchema = z.object({
-  identifier: z.string().min(1, "Identifier is required"),
+  identifier: z.string().trim().min(1, "Identifier is required"),
   password: z.string().min(1, "Password is required"),
 });
 
@@ -35,11 +35,13 @@ export async function loginAction(formData: FormData) {
   }
 
   const session = await encrypt({ userId: user.id, role: user.role, schoolId: user.schoolId });
+  (await cookies()).delete("active_branch");
   
   (await cookies()).set("session", session, { 
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
     sameSite: "lax",
+    path: "/",
   });
 
   return { success: true, role: user.role };

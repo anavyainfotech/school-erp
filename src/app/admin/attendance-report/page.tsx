@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useState, useMemo, useRef, useEffect } from "react";
 import { Download, Search, Percent, Calendar, AlertTriangle, Award, ChevronDown, Check } from "lucide-react";
@@ -226,7 +226,7 @@ export default function AttendanceReportPage() {
                         type="button"
                         onClick={() => handleExportCSV([r], r.admNo.toLowerCase())}
                         className="inline-flex items-center gap-1 px-2 py-1 text-[11px] font-medium bg-stone-100 text-stone-700 border border-stone-200 rounded hover:bg-stone-200 transition"
-                        title={`Download ${r.name}'s report`}
+                        data-tooltip={`Download ${r.name}'s report`}
                       >
                         <Download className="w-3 h-3" />
                         CSV

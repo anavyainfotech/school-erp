@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 
 import "./globals.css";
+import { Tooltips } from "@/components/Tooltips";
 
 export const metadata: Metadata = {
   title: "School ERP",
@@ -17,7 +18,7 @@ export default function RootLayout({
       <head>
         <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet" />
       </head>
-      <body>{children}</body>
+      <body>{children}<Tooltips /></body>
     </html>
   );
 }
